@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuestLog - Daily Adventures</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium RPG Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Particle Canvas for Victory Celebrations -->
+    <canvas id="victoryCanvas"></canvas>
+
+    <div class="app-container">
+        <!-- HEADER: Hero Profile -->
+        <header class="profile-header glass-panel">
+            <div class="avatar-section">
+                <div class="avatar-frame animate-float" id="avatarFrame" title="Click to change Class">
+                    <img id="avatarImg" src="https://api.dicebear.com/7.x/adventurer/svg?seed=Felix" alt="Hero Avatar">
+                    <div class="avatar-badge"><i class="fa-solid fa-arrows-rotate"></i></div>
+                </div>
+                <div class="hero-details">
+                    <div class="hero-name-row">
+                        <input type="text" id="heroNameInput" class="hero-name" value="Adventurer" placeholder="Enter name...">
+                        <span class="hero-class" id="heroClassDisplay">Warrior</span>
+                    </div>
+                    <div class="stats-row">
+                        <div class="level-badge">
+                            <span class="lbl">LVL</span>
+                            <span id="levelDisplay" class="val">1</span>
+                        </div>
+                        <div class="gold-badge">
+                            <i class="fa-solid fa-coins text-gold"></i>
+                            <span id="goldDisplay">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- XP Progression -->
+            <div class="xp-section">
+                <div class="xp-header">
+                    <span>Experience Points</span>
+                    <span id="xpTextDisplay">0 / 100 XP</span>
+                </div>
+                <div class="xp-progress-bg">
+                    <div class="xp-progress-bar" id="xpProgressBar" style="width: 0%;"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ULTIMATE REWARD INPUT -->
+        <section class="reward-setup-section glass-panel">
+            <h2><i class="fa-solid fa-crown text-gold"></i> Daily Reward Vault</h2>
+            <p class="subtitle">Specify the reward you will unlock upon completing all quests today</p>
+            <div class="reward-input-wrapper">
+                <i class="fa-solid fa-gift input-icon text-purple"></i>
+                <input type="text" id="rewardInput" placeholder="e.g. Eat a slice of chocolate cake, 1 hour of video games..." value="Treat myself to a favorite movie">
+            </div>
+        </section>
+
+        <!-- MAIN CONTENT: Quest Manager -->
+        <main class="quest-log-section">
+            <div class="quest-card glass-panel">
+                <div class="quest-card-header">
+                    <h2><i class="fa-solid fa-scroll text-gold"></i> Active Quests</h2>
+                    <span id="completionRatio" class="quest-ratio">0/0 Completed</span>
+                </div>
+
+                <!-- Add Quest Input -->
+                <form id="addQuestForm" class="quest-form">
+                    <div class="input-row">
+                        <input type="text" id="questTextInput" placeholder="Describe your quest (e.g., Read 10 pages of a book)..." required autocomplete="off">
+                        <button type="submit" class="btn-primary">
+                            <i class="fa-solid fa-plus"></i> Add Quest
+                        </button>
+                    </div>
+
+                    <!-- Difficulty Selectors -->
+                    <div class="difficulty-picker">
+                        <span class="picker-label">Quest Difficulty:</span>
+                        <div class="difficulty-options">
+                            <label class="diff-btn trivia checked">
+                                <input type="radio" name="difficulty" value="trivial" checked>
+                                <span class="diff-btn-content">
+                                    <i class="fa-solid fa-feather"></i>
+                                    <span>Trivial</span>
+                                </span>
+                            </label>
+                            <label class="diff-btn common">
+                                <input type="radio" name="difficulty" value="common">
+                                <span class="diff-btn-content">
+                                    <i class="fa-solid fa-shield-halved"></i>
+                                    <span>Common</span>
+                                </span>
+                            </label>
+                            <label class="diff-btn heroic">
+                                <input type="radio" name="difficulty" value="heroic">
+                                <span class="diff-btn-content">
+                                    <i class="fa-solid fa-dragon"></i>
+                                    <span>Heroic</span>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Quests List -->
+                <div class="quest-list-container">
+                    <ul id="questList" class="quest-list">
+                        <!-- Quests injected here via JS -->
+                    </ul>
+                    <!-- Empty State -->
+                    <div id="emptyState" class="empty-state">
+                        <i class="fa-solid fa-beer-mug-empty animate-sway"></i>
+                        <p class="empty-title">The Quest Board is empty</p>
+                        <p class="empty-desc">Rest at the tavern or add a new quest above to embark on your daily adventure!</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ULTIMATE REWARD CHEST (GAMIFIED REWARD) -->
+        <section class="reward-vault-section glass-panel" id="rewardVault">
+            <div class="chest-container" id="chestContainer">
+                <!-- Locked SVG / Graphic -->
+                <div class="chest-graphic" id="chestGraphic">
+                    <!-- Custom styled inline SVG chest for interactive elements -->
+                    <svg viewBox="0 0 100 100" class="chest-svg locked">
+                        <!-- Lid -->
+                        <path class="chest-lid" d="M20,40 C20,20 80,20 80,40 Z" />
+                        <!-- Chest Body -->
+                        <rect class="chest-body" x="20" y="40" width="60" height="40" rx="4" />
+                        <!-- Lock Lockplate -->
+                        <rect class="chest-lockplate" x="45" y="38" width="10" height="12" rx="2" />
+                        <!-- Lock Shackle -->
+                        <circle class="chest-lock" cx="50" cy="44" r="3" />
+                    </svg>
+                </div>
+            </div>
+            
+            <div class="reward-status-text">
+                <h3 id="vaultStatusTitle">Reward Vault Locked</h3>
+                <p id="vaultStatusDesc">Complete all of your quests to open the chest!</p>
+            </div>
+
+            <!-- Opened Reward Details (Hidden Initially) -->
+            <div class="reward-reveal-card" id="rewardRevealCard">
+                <div class="sparkles-container"></div>
+                <div class="banner">
+                    <i class="fa-solid fa-star text-gold"></i>
+                    <span>VICTORY</span>
+                    <i class="fa-solid fa-star text-gold"></i>
+                </div>
+                <h3>Quest Reward Unlocked!</h3>
+                <div class="unlocked-reward-display" id="unlockedRewardDisplay">
+                    <!-- Reward text injected here -->
+                </div>
+                <button id="resetDayBtn" class="btn-secondary">
+                    <i class="fa-solid fa-bed"></i> Rest at Tavern (Start New Day)
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Main JavaScript Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
